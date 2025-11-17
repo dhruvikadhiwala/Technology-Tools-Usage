@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Content Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.23.5/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #141414 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .dashboard { max-width: 1400px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(90deg, #E50914 0%, #B20710 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(229, 9, 20, 0.3);
+        }
+        .header h1 { font-size: 2.5rem; margin-bottom: 5px; }
+        .header p { font-size: 1rem; opacity: 0.9; }
+        
+        .filters-section {
+            background: #221f1f;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        .filters-title { font-size: 1.3rem; margin-bottom: 20px; color: #E50914; }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .filter-group { display: flex; flex-direction: column; gap: 8px; }
+        .filter-label { font-size: 0.9rem; font-weight: 600; color: #b3b3b3; }
+        
+        select, input {
+            padding: 10px 12px;
+            background: #2a2a2a;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #E50914;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #404040;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { background: #505050; }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .kpi-card {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #404040;
+            transition: all 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(229, 9, 20, 0.2);
+            border-color: #E50914;
+        }
+        .kpi-label {
+            font-size: 0.85rem;
+            color: #b3b3b3;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .kpi-value { font-size: 2.5rem; font-weight: 700; color: #E50914; margin-bottom: 5px; }
+        .kpi-subtitle { font-size: 0.85rem; color: #808080; }
+        
+        .chart-card {
+            background: #221f1f;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid #404040;
+            margin-bottom: 25px;
+        }
+        .chart-title { font-size: 1.2rem; margin-bottom: 20px; color: #ffffff; font-weight: 600; }
+        
+        /* Simple Bar Chart */
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+        }
+        .bar-label {
+            width: 140px;
+            font-size: 0.9rem;
+            color: #b3b3b3;
+        }
+        .bar-track {
+            flex: 1;
+            background: #1a1a1a;
+            height: 32px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0 15px;
+            position: relative;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #E50914 0%, #B20710 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: width 0.6s ease;
+        }
+        .bar-count {
+            min-width: 50px;
+            text-align: right;
+            font-weight: 600;
+            color: #E50914;
+        }
+        
+        /* Pie Chart */
+        .pie-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .pie-chart {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            position: relative;
+        }
+        .pie-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        .legend-text {
+            font-size: 0.95rem;
+        }
+        .legend-value {
+            font-weight: 600;
+            color: #E50914;
+            margin-left: auto;
+        }
+        
+        /* Table */
+        .table-container {
+            background: #221f1f;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .data-table thead { background: #2a2a2a; }
+        .data-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #E50914;
+            border-bottom: 2px solid #E50914;
+        }
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #404040;
+        }
+        .data-table tbody tr:hover { background: #2a2a2a; }
+        .type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .type-movie { background: #E50914; color: white; }
+        .type-tv { background: #404040; color: white; }
+        
+        .loading { text-align: center; padding: 60px 20px; font-size: 1.3rem; }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .filters-grid { grid-template-columns: 1fr; }
+            .kpi-value { font-size: 2rem; }
+            .pie-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const NetflixDashboard = () => {
+            const [data, setData] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [dataSource, setDataSource] = useState('');
+            
+            const [filters, setFilters] = useState({
+                type: '', ratingGroup: '', country: '', yearAdded: '', searchTerm: ''
+            });
+
+            useEffect(() => {
+                fetch('./netflix_data.json')
+                    .then(res => res.json())
+                    .then(jsonData => {
+                        setData(jsonData);
+                        setDataSource('Real Netflix Data');
+                        setLoading(false);
+                    })
+                    .catch(() => {
+                        const sampleData = generateSampleData(500);
+                        setData(sampleData);
+                        setDataSource('Sample Data');
+                        setLoading(false);
+                    });
+            }, []);
+
+            const generateSampleData = (count) => {
+                const types = ['Movie', 'TV Show'];
+                const ratings = ['TV-MA', 'TV-14', 'TV-PG', 'R', 'PG-13', 'PG'];
+                const ratingGroups = { 'TV-MA': 'Mature', 'R': 'Mature', 'TV-14': 'Teen', 'PG-13': 'Teen', 'TV-PG': 'Family', 'PG': 'Family' };
+                const countries = ['United States', 'India', 'United Kingdom', 'Canada', 'France', 'Japan', 'South Korea'];
+                const genres = ['Drama', 'Comedy', 'Action', 'Documentary', 'Thriller'];
+                
+                return Array.from({ length: count }, (_, i) => {
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    const rating = ratings[Math.floor(Math.random() * ratings.length)];
+                    return {
+                        show_id: `s${i + 1}`,
+                        type,
+                        title: `${type} Title ${i + 1}`,
+                        director: Math.random() > 0.3 ? `Director ${Math.floor(Math.random() * 50)}` : 'Unknown',
+                        country: countries[Math.floor(Math.random() * countries.length)],
+                        release_year: 2010 + Math.floor(Math.random() * 12),
+                        year_added: 2016 + Math.floor(Math.random() * 6),
+                        rating,
+                        rating_group: ratingGroups[rating] || 'Not Rated',
+                        duration: type === 'Movie' ? `${80 + Math.floor(Math.random() * 60)} min` : `${1 + Math.floor(Math.random() * 5)} Seasons`,
+                        duration_minutes: type === 'Movie' ? 80 + Math.floor(Math.random() * 60) : 1 + Math.floor(Math.random() * 5),
+                        genres: genres.slice(0, 2 + Math.floor(Math.random() * 2)).join(', '),
+                        description: `A ${type.toLowerCase()} with great content.`
+                    };
+                });
+            };
+
+            const filteredData = useMemo(() => {
+                return data.filter(item => {
+                    if (filters.type && item.type !== filters.type) return false;
+                    if (filters.ratingGroup && item.rating_group !== filters.ratingGroup) return false;
+                    if (filters.country && !item.country.includes(filters.country)) return false;
+                    if (filters.yearAdded && item.year_added !== parseInt(filters.yearAdded)) return false;
+                    if (filters.searchTerm) {
+                        const search = filters.searchTerm.toLowerCase();
+                        return item.title.toLowerCase().includes(search);
+                    }
+                    return true;
+                });
+            }, [data, filters]);
+
+            const kpis = useMemo(() => {
+                const total = filteredData.length;
+                const movies = filteredData.filter(d => d.type === 'Movie').length;
+                const tvShows = filteredData.filter(d => d.type === 'TV Show').length;
+                const avgDuration = Math.round(
+                    filteredData.filter(d => d.type === 'Movie' && d.duration_minutes > 0)
+                        .reduce((sum, d) => sum + d.duration_minutes, 0) / 
+                    Math.max(1, filteredData.filter(d => d.type === 'Movie').length)
+                );
+                const countries = new Set(filteredData.map(d => d.country).filter(c => c !== 'Unknown')).size;
+                
+                return { total, movies, tvShows, avgDuration, countries };
+            }, [filteredData]);
+
+            const typeDistribution = useMemo(() => {
+                const counts = {};
+                filteredData.forEach(item => counts[item.type] = (counts[item.type] || 0) + 1);
+                return Object.entries(counts).map(([name, value]) => ({ name, value }));
+            }, [filteredData]);
+
+            const ratingDistribution = useMemo(() => {
+                const counts = {};
+                filteredData.forEach(item => counts[item.rating_group] = (counts[item.rating_group] || 0) + 1);
+                return Object.entries(counts)
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count);
+            }, [filteredData]);
+
+            const topCountries = useMemo(() => {
+                const counts = {};
+                filteredData.forEach(item => {
+                    if (item.country && item.country !== 'Unknown') {
+                        counts[item.country] = (counts[item.country] || 0) + 1;
+                    }
+                });
+                return Object.entries(counts)
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 10);
+            }, [filteredData]);
+
+            const uniqueCountries = useMemo(() => {
+                const countries = new Set();
+                data.forEach(item => {
+                    if (item.country && item.country !== 'Unknown') countries.add(item.country);
+                });
+                return Array.from(countries).sort();
+            }, [data]);
+
+            const uniqueYears = useMemo(() => {
+                return [...new Set(data.map(d => d.year_added).filter(y => y > 0))].sort((a, b) => b - a);
+            }, [data]);
+
+            if (loading) return <div className="loading">Loading Netflix Dashboard... 🍿</div>;
+
+            const maxCountryCount = topCountries[0]?.count || 1;
+            const maxRatingCount = ratingDistribution[0]?.count || 1;
+            const total = typeDistribution.reduce((sum, item) => sum + item.value, 0);
+
+            return (
+                <div className="dashboard">
+                    <div className="header">
+                        <h1>🍿 Netflix Content Dashboard</h1>
+                        <p>{data.length.toLocaleString()} Titles • {dataSource}</p>
+                    </div>
+
+                    {/* Filters */}
+                    <div className="filters-section">
+                        <div className="filters-title">🔍 Filters</div>
+                        <div className="filters-grid">
+                            <div className="filter-group">
+                                <label className="filter-label">Content Type</label>
+                                <select value={filters.type} onChange={(e) => setFilters(prev => ({ ...prev, type: e.target.value }))}>
+                                    <option value="">All Types</option>
+                                    <option value="Movie">Movies</option>
+                                    <option value="TV Show">TV Shows</option>
+                                </select>
+                            </div>
+                            <div className="filter-group">
+                                <label className="filter-label">Rating Group</label>
+                                <select value={filters.ratingGroup} onChange={(e) => setFilters(prev => ({ ...prev, ratingGroup: e.target.value }))}>
+                                    <option value="">All Ratings</option>
+                                    <option value="Kids">Kids</option>
+                                    <option value="Family">Family</option>
+                                    <option value="Teen">Teen</option>
+                                    <option value="Mature">Mature</option>
+                                </select>
+                            </div>
+                            <div className="filter-group">
+                                <label className="filter-label">Country</label>
+                                <select value={filters.country} onChange={(e) => setFilters(prev => ({ ...prev, country: e.target.value }))}>
+                                    <option value="">All Countries</option>
+                                    {uniqueCountries.slice(0, 20).map(c => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                            </div>
+                            <div className="filter-group">
+                                <label className="filter-label">Year Added</label>
+                                <select value={filters.yearAdded} onChange={(e) => setFilters(prev => ({ ...prev, yearAdded: e.target.value }))}>
+                                    <option value="">All Years</option>
+                                    {uniqueYears.map(y => <option key={y} value={y}>{y}</option>)}
+                                </select>
+                            </div>
+                            <div className="filter-group" style={{ gridColumn: 'span 2' }}>
+                                <label className="filter-label">Search Titles</label>
+                                <input 
+                                    type="text"
+                                    placeholder="Search by title..."
+                                    value={filters.searchTerm}
+                                    onChange={(e) => setFilters(prev => ({ ...prev, searchTerm: e.target.value }))}
+                                />
+                            </div>
+                        </div>
+                        <button className="btn" onClick={() => setFilters({ type: '', ratingGroup: '', country: '', yearAdded: '', searchTerm: '' })}>
+                            Reset Filters
+                        </button>
+                        <span style={{ color: '#b3b3b3', fontSize: '0.9rem', marginLeft: '15px' }}>
+                            Showing {filteredData.length} of {data.length} titles
+                        </span>
+                    </div>
+
+                    {/* KPIs */}
+                    <div className="kpi-grid">
+                        <div className="kpi-card">
+                            <div className="kpi-label">Total Titles</div>
+                            <div className="kpi-value">{kpis.total.toLocaleString()}</div>
+                            <div className="kpi-subtitle">In selection</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-label">Movies</div>
+                            <div className="kpi-value">{kpis.movies.toLocaleString()}</div>
+                            <div className="kpi-subtitle">{kpis.total > 0 ? Math.round(kpis.movies / kpis.total * 100) : 0}% of total</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-label">TV Shows</div>
+                            <div className="kpi-value">{kpis.tvShows.toLocaleString()}</div>
+                            <div className="kpi-subtitle">{kpis.total > 0 ? Math.round(kpis.tvShows / kpis.total * 100) : 0}% of total</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-label">Avg Duration</div>
+                            <div className="kpi-value">{kpis.avgDuration}</div>
+                            <div className="kpi-subtitle">minutes</div>
+                        </div>
+                        <div className="kpi-card">
+                            <div className="kpi-label">Countries</div>
+                            <div className="kpi-value">{kpis.countries}</div>
+                            <div className="kpi-subtitle">Unique</div>
+                        </div>
+                    </div>
+
+                    {/* Pie Chart - Type Distribution */}
+                    <div className="chart-card">
+                        <div className="chart-title">Content Type Distribution</div>
+                        <div className="pie-container">
+                            <div className="pie-chart" style={{
+                                background: typeDistribution.length === 2 
+                                    ? `conic-gradient(#E50914 0% ${(typeDistribution.find(t => t.name === 'Movie')?.value || 0) / total * 100}%, 
+                                       #221f1f ${(typeDistribution.find(t => t.name === 'Movie')?.value || 0) / total * 100}% 100%)`
+                                    : '#E50914'
+                            }}></div>
+                            <div className="pie-legend">
+                                {typeDistribution.map(item => (
+                                    <div className="legend-item" key={item.name}>
+                                        <div className="legend-color" style={{ background: item.name === 'Movie' ? '#E50914' : '#221f1f' }}></div>
+                                        <span className="legend-text">{item.name}</span>
+                                        <span className="legend-value">{item.value} ({Math.round(item.value / total * 100)}%)</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Bar Chart - Rating Distribution */}
+                    <div className="chart-card">
+                        <div className="chart-title">Rating Group Distribution</div>
+                        {ratingDistribution.map(item => (
+                            <div className="bar-item" key={item.name}>
+                                <div className="bar-label">{item.name}</div>
+                                <div className="bar-track">
+                                    <div className="bar-fill" style={{ width: `${(item.count / maxRatingCount) * 100}%` }}>
+                                        {item.count}
+                                    </div>
+                                </div>
+                                <div className="bar-count">{item.count}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Bar Chart - Top Countries */}
+                    <div className="chart-card">
+                        <div className="chart-title">Top 10 Countries by Content</div>
+                        {topCountries.map(item => (
+                            <div className="bar-item" key={item.name}>
+                                <div className="bar-label">{item.name}</div>
+                                <div className="bar-track">
+                                    <div className="bar-fill" style={{ width: `${(item.count / maxCountryCount) * 100}%` }}>
+                                        {item.count}
+                                    </div>
+                                </div>
+                                <div className="bar-count">{item.count}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Data Table */}
+                    <div className="table-container">
+                        <div className="chart-title">📋 Content Details ({filteredData.length} titles)</div>
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Rating</th>
+                                    <th>Country</th>
+                                    <th>Year</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredData.slice(0, 50).map(item => (
+                                    <tr key={item.show_id}>
+                                        <td style={{ fontWeight: 600 }}>{item.title}</td>
+                                        <td>
+                                            <span className={`type-badge ${item.type === 'Movie' ? 'type-movie' : 'type-tv'}`}>
+                                                {item.type}
+                                            </span>
+                                        </td>
+                                        <td>{item.rating}</td>
+                                        <td>{item.country.length > 30 ? item.country.substring(0, 30) + '...' : item.country}</td>
+                                        <td>{item.year_added}</td>
+                                        <td>{item.duration}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {filteredData.length > 50 && (
+                            <div style={{ marginTop: '15px', color: '#b3b3b3', fontSize: '0.9rem' }}>
+                                Showing first 50 of {filteredData.length} results
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<NetflixDashboard />);
+    </script>
+</body>
+</html>
